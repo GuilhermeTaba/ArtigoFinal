@@ -85,7 +85,7 @@ Os referenciais são o *buy-and-hold* da mesma carteira de pesos iguais e a T-Bi
 
 # 3. Resultados
 
-Esta seção reporta os resultados fora da amostra (julho de 2021 a junho de 2026): a seleção de ativos e os regimes estimados, o desempenho das estratégias, a contribuição marginal de cada componente e os testes de robustez.
+Esta seção reporta os resultados fora da amostra (julho de 2021 a junho de 2026): a seleção de ativos e os regimes estimados, o desempenho das estratégias e os testes de robustez.
 
 ## 3.1 Seleção de ativos e regimes estimados
 
@@ -156,27 +156,13 @@ A Figura 1 mostra as curvas de capital da carteira, com a T-Bill como referênci
 
 **Figura 1 — Curvas de capital da carteira (base 100), com o carrego da T-Bill como referência.**
 
-## 3.3 Contribuição de cada componente
+## 3.3 Robustez
 
-A Tabela 5 isola cada camada, partindo do sinal puro (peso fixo, sem vol-targeting e sem filtro) e somando os componentes no nível da carteira. O sinal puro perde 17,99% (drawdown 42,77%). O vol-targeting sozinho reverte o retorno para +10,39% e baixa o drawdown para 24,72%. O filtro de regime eleva o retorno a +17,73% e reduz o drawdown a 17,88%, com Sharpe positivo.
-
-Os componentes são complementares: sozinho sobre o sinal puro, o filtro elevaria o retorno a 8,22% (drawdown 25,18%); combinado ao vol-targeting, o resultado supera a soma das partes. O desempenho não vem de um único artifício, mas da combinação dos três elementos.
-
-**Tabela 5 — Contribuição marginal de cada componente (carteira)**
-
-| Configuração | Retorno (%) | Sharpe | Max DD (%) |
-|---|---|---|---|
-| Sinal puro (peso fixo) | −17,99 | −0,33 | 42,77 |
-| + dimensionamento por volatilidade | 10,39 | −0,05 | 24,72 |
-| + filtro de regime (modelo completo) | 17,73 | 0,03 | 17,88 |
-
-## 3.4 Robustez
-
-A Tabela 6 testa a sensibilidade a três parâmetros. A **meta de volatilidade** é estável: 15% e 20% dão retornos próximos (16,69% e 17,73%), e 15% reduz o drawdown a 12,71%. O **limiar do regime** mostra o trade-off retorno-proteção: um limiar mais alto (0,6), que filtra menos, eleva o retorno a 26,27% e o Sharpe a 0,16, ao custo de mais drawdown.
+A Tabela 5 testa a sensibilidade a três parâmetros. A **meta de volatilidade** é estável: 15% e 20% dão retornos próximos (16,69% e 17,73%), e 15% reduz o drawdown a 12,71%. O **limiar do regime** mostra o trade-off retorno-proteção: um limiar mais alto (0,6), que filtra menos, eleva o retorno a 26,27% e o Sharpe a 0,16, ao custo de mais drawdown.
 
 A exceção é a **janela do sinal**: com 126 pregões o retorno fica negativo (−3,29%), contra 17,73% com 252. A estratégia depende do horizonte de doze meses — o adotado por Moskowitz, Ooi e Pedersen [1] —, limitação registrada na Seção 4.
 
-**Tabela 6 — Robustez do modelo completo (carteira regime_tsmom)**
+**Tabela 5 — Robustez do modelo completo (carteira regime_tsmom)**
 
 | Parâmetro | Valor | Retorno (%) | Sharpe | Max DD (%) |
 |---|---|---|---|---|
@@ -193,7 +179,7 @@ A exceção é a **janela do sinal**: com 126 pregões o retorno fica negativo (
 
 Este artigo avaliou, fora da amostra, uma estratégia de trend following construída sobre o sinal de time series momentum, com a posição dimensionada por uma meta de volatilidade e filtrada por um modelo markoviano de mudança de regime estimado pelo filtro de Hamilton. A estratégia foi aplicada, no mercado acionário norte-americano, às três ações de maior retorno ajustado ao risco no período de estimação.
 
-Os resultados indicam que a contribuição do modelo está na redução de risco, e não na geração de retorno excedente. No período de teste, dominado por um mercado em alta, nenhuma versão da estratégia superou a compra e manutenção dos mesmos ativos em retorno total, e o modelo completo rendeu próximo ao ativo livre de risco. Em contrapartida, o modelo completo reduziu o máximo drawdown da carteira a menos da metade do observado no buy-and-hold e tornou positivo o índice de Sharpe, que era negativo no time series momentum puro. A decomposição por componentes mostra que o dimensionamento por volatilidade e o filtro de regime são complementares: cada um contribui marginalmente para reduzir o risco, e o efeito conjunto supera a soma das partes. Esse comportamento é coerente com a literatura, segundo a qual o controle de risco sobre o momentum atenua as perdas concentradas em períodos de alta volatilidade sem, em geral, superar a compra e manutenção em mercados de alta persistente.
+Os resultados indicam que a contribuição do modelo está na redução de risco, e não na geração de retorno excedente. No período de teste, dominado por um mercado em alta, nenhuma versão da estratégia superou a compra e manutenção dos mesmos ativos em retorno total, e o modelo completo rendeu próximo ao ativo livre de risco. Em contrapartida, o modelo completo reduziu o máximo drawdown da carteira a menos da metade do observado no buy-and-hold e tornou positivo o índice de Sharpe, que era negativo no time series momentum sem o filtro de regime. Esse comportamento é coerente com a literatura, segundo a qual o controle de risco sobre o momentum atenua as perdas concentradas em períodos de alta volatilidade sem, em geral, superar a compra e manutenção em mercados de alta persistente.
 
 Os testes de robustez reforçam a conclusão qualitativa: os resultados são estáveis em relação à meta de volatilidade e ao limiar de corte do regime, sendo este último um controle do compromisso entre retorno e proteção. A principal sensibilidade identificada é a janela do sinal, cujo desempenho se deteriora fora do horizonte de doze meses. O trabalho está ainda sujeito a simplificações em relação à especificação original — o rebalanceamento diário em vez do holding mensal, a variação apenas da volatilidade no modelo de regime e a ausência de alavancagem no dimensionamento — que devem ser consideradas na interpretação dos resultados.
 
