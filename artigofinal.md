@@ -10,7 +10,16 @@ A estratégia é avaliada no mercado acionário norte-americano. A partir de um 
 
 A metodologia está estruturada em duas etapas: o modelo de trend following e o filtro de regime. Na primeira, o sinal de time series momentum [1] define a direção da posição em cada ativo, e o tamanho da posição é dimensionado de forma inversa à sua volatilidade recente, de modo a mantê-la em torno de uma meta de risco; na segunda, um modelo markoviano de mudança de regime, estimado pelo filtro de Hamilton [3], determina quando a estratégia deve permanecer fora do mercado. As seções a seguir detalham cada uma dessas etapas e a forma como foram combinadas para gerar a estratégia.
 
-## 2.1 Dados e seleção de ativos
+## 2.1 Ferramentas utilizadas
+
+O desenvolvimento foi feito em Python, com as seguintes bibliotecas:
+
+- **yfinance** — obtenção dos preços históricos ajustados por proventos e desdobramentos (Yahoo Finance).
+- **pandas** e **NumPy** — manipulação das séries e cálculo dos sinais e retornos.
+- **SciPy** — estimação do modelo de mudança de regime por otimização numérica (Nelder–Mead).
+- **backtrader** — simulação do backtest, rebalanceamento e contabilização das operações.
+
+## 2.2 Dados e seleção de ativos
 
 O universo inicial reúne trinta ações de grandes empresas norte-americanas negociadas continuamente desde 2001. Usam-se preços diários ajustados por proventos e desdobramentos (Yahoo Finance), tratando dias sem negociação como faltantes e exigindo cobertura de ao menos 90% dos pregões no período de estimação.
 
@@ -20,7 +29,7 @@ $$\mu = 252 \cdot \overline{r}, \qquad \sigma = \sqrt{252}\cdot \operatorname{dp
 
 e ordenam-se as ações pela razão $\mu/\sigma$. Selecionam-se as três de maior razão, operadas em carteira de pesos iguais: AAPL, NKE e AMZN.
 
-## 2.2 Modelo de trend following
+## 2.3 Modelo de trend following
 
 **Sinal.** O sinal de time series momentum [1] é dado pelo sinal do retorno acumulado em excesso à taxa livre de risco nos últimos $L = 252$ pregões (aproximadamente doze meses). Seja $R^f_t$ o índice acumulado da T-Bill de três meses alinhado às datas da ação; o sinal do ativo $i$ no dia $t$ é
 
@@ -44,7 +53,7 @@ $$x_{i,t} = s_{i,t}\cdot w_{i,t}\cdot \frac{0{,}99}{N},$$
 
 reservando-se uma folga de caixa para custos. O capital não investido rende a T-Bill, de modo que ficar fora do mercado equivale a aplicar na taxa livre de risco.
 
-## 2.3 Filtro de regime
+## 2.4 Filtro de regime
 
 **Modelo.** Sobre os retornos diários em pontos percentuais $y_t = 100\,r_t$ de cada ativo, estima-se um modelo markoviano de mudança de regime com dois estados, $S_t \in \{0,1\}$, em que a volatilidade — e não a média — depende do regime:
 
@@ -58,7 +67,7 @@ $$\xi_t = P\big(S_t = 1 \mid y_1,\dots,y_t\big),$$
 
 bem como a verossimilhança, maximizada numericamente (Nelder–Mead) para estimar $(p, q, \mu, \sigma_0, \sigma_1, \nu)$. A probabilidade incondicional do regime de alta é $\pi_1 = (1-q)/(2-p-q)$, e as durações esperadas de alta e baixa são $1/(1-p)$ e $1/(1-q)$ pregões.
 
-**Aplicação à estratégia.** O filtro atua como um interruptor sobre a posição definida na Seção 2.2: a estratégia mantém a posição apenas quando a probabilidade de alta volatilidade é baixa, e vai integralmente para o caixa caso contrário:
+**Aplicação à estratégia.** O filtro atua como um interruptor sobre a posição definida na Seção 2.3: a estratégia mantém a posição apenas quando a probabilidade de alta volatilidade é baixa, e vai integralmente para o caixa caso contrário:
 
 $$x^{\text{filtrado}}_{i,t} = \begin{cases} x_{i,t}, & \text{se } \xi_{i,t} < 0{,}5,\\[2pt] 0, & \text{se } \xi_{i,t} \ge 0{,}5.\end{cases}$$
 
@@ -66,7 +75,7 @@ O corte em $0{,}5$ equivale a sair do mercado quando o regime de alta volatilida
 
 **Estimação fora da amostra (walk-forward).** Para evitar look-ahead bias, os parâmetros são reestimados por janela deslizante (*walk-forward*): a cada doze meses (julho a junho), o modelo é reajustado com os vinte anos anteriores e aplicado apenas ao bloco seguinte, usando só informação disponível até aquela data. Isso reproduz a reestimação periódica de um gestor e separa a amostra de estimação da de avaliação. A primeira janela completa (julho de 2001 a junho de 2021) serve apenas para reportar os parâmetros e caracterizar os regimes.
 
-## 2.4 Desenho do backtest
+## 2.5 Desenho do backtest
 
 A estratégia é simulada na biblioteca *backtrader*, com capital inicial de US\$ 1.000.000. O sinal é verificado diariamente e a posição rebalanceada no fechamento quando o alvo muda — ao contrário do holding mensal de Moskowitz, Ooi e Pedersen [1], o que gera mais operações. Cada operação incorre em custo de 0,0325% (emolumentos).
 
