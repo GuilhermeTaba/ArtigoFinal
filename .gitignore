@@ -5,3 +5,9 @@ referencia4.pdf
 referencia5.pdf
 
 env/
+
+# Artigos finais de outras pessoas (material de referência, não versionar)
+Artigo Final_*.pdf
+
+# Template da conferência
+conference-template-a4.docx
